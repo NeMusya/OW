@@ -26,32 +26,92 @@
       margin: 0;
       padding: 20px;
       text-align: center;
-      transition: background-color 0.12s ease;
+    }
+    @keyframes redPulse {
+      0%, 100% { background-color: #111111; }
+      50% { background-color: #d0001c; }
     }
     body.screaming {
-      background: #b00020;
+      animation: redPulse 0.35s ease-in-out infinite;
     }
+
+    /* Disclaimer Modal */
+    #disclaimer-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.94);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    #disclaimer-modal.hidden {
+      display: none;
+    }
+    .modal-card {
+      background: #1c1c1e;
+      border: 1px solid #3a3a3c;
+      border-radius: 18px;
+      padding: 22px;
+      max-width: 380px;
+      width: 100%;
+      text-align: left;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7);
+    }
+    .modal-card h2 {
+      margin: 0 0 12px 0;
+      font-size: 1.1rem;
+      color: #ff453a;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .warning-text {
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: #d1d1d6;
+      background: #111111;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #2c2c2e;
+      max-height: 210px;
+      overflow-y: auto;
+      margin-bottom: 14px;
+    }
+    .agree-question {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #ffffff;
+      margin-bottom: 16px;
+      line-height: 1.35;
+    }
+    #agreeBtn {
+      width: 100%;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 14px;
+      border-radius: 12px;
+      border: none;
+      background: #ff3b30;
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    /* Main App UI */
     img.avatar {
-      width: 140px;
-      height: 140px;
+      width: 150px;
+      height: 150px;
       border-radius: 24px;
       object-fit: cover;
       border: 3px solid #333;
-      margin-bottom: 14px;
+      margin-bottom: 26px;
       transition: transform 0.1s ease;
     }
     body.screaming img.avatar {
-      transform: scale(1.15) rotate(-5deg);
-      border-color: #fff;
+      transform: scale(1.12);
+      border-color: #ffffff;
     }
-    #status-text {
-      font-size: 1.4rem;
-      font-weight: 800;
-      min-height: 2rem;
-      margin-bottom: 20px;
-      color: #f5f5f5;
-    }
-    button {
+    button#armBtn {
       font-size: 1.35rem;
       font-weight: 800;
       padding: 18px 36px;
@@ -62,7 +122,7 @@
       cursor: pointer;
       box-shadow: 0 6px 20px rgba(255, 59, 48, 0.35);
     }
-    button.armed {
+    button#armBtn.armed {
       background: #34c759;
       box-shadow: 0 6px 20px rgba(52, 199, 89, 0.35);
     }
@@ -103,8 +163,23 @@
   </style>
 </head>
 <body>
+
+  <!-- Mandatory Disclaimer Gate -->
+  <div id="disclaimer-modal">
+    <div class="modal-card">
+      <h2>Disclaimer</h2>
+      <div class="warning-text">
+        WARNING: THE AUTHOR AND MEQUOT STRONGLY RECOMMEND AGAINST DROPPING YOUR DEVICE AND/OR TESTING FREE-FALL DETECTION IN UNCONTROLLED ENVIRONMENTS. DOING SO CAN HAVE UNINTENDED, UNFORESEEN, AND DANGEROUS CONSEQUENCES, INCLUDING RENDERING THE DEVICE PERMANENTLY UNUSABLE, VOIDING YOUR MANUFACTURER WARRANTY, VIOLATING APPLICABLE LOCAL LAWS OR SAFETY REGULATIONS, OR CAUSING SEVERE PROPERTY DAMAGE, ELECTRICAL SHOCK, ELECTROCUTION, AND/OR SERIOUS BODILY INJURY, INCLUDING DEATH. BY USING THIS SOFTWARE, YOU ASSUME ALL RISKS AND LIABILITY FOR ANY RESULTING DAMAGE OR HARM.
+      </div>
+      <div class="agree-question">
+        Do you agree with the disclaimer, transferring liability from the author to you?
+      </div>
+      <button id="agreeBtn">I Agree</button>
+    </div>
+  </div>
+
+  <!-- Main App -->
   <img src="icon.png" alt="MeQuot" class="avatar" />
-  <div id="status-text">Please don't kill me...</div>
   <button id="armBtn">ARM OUCH!!!</button>
 
   <div class="slider-box">
@@ -124,12 +199,23 @@
   <audio id="scream" src="wilhelm.mp3" preload="auto"></audio>
 
   <script>
+    const modal = document.getElementById('disclaimer-modal');
+    const agreeBtn = document.getElementById('agreeBtn');
     const btn = document.getElementById('armBtn');
     const readout = document.getElementById('g-readout');
-    const statusText = document.getElementById('status-text');
     const audio = document.getElementById('scream');
     const slider = document.getElementById('threshSlider');
     const threshVal = document.getElementById('thresh-val');
+
+    // Check if user previously accepted the disclaimer
+    if (localStorage.getItem('ouch_disclaimer_accepted') === 'true') {
+      modal.classList.add('hidden');
+    }
+
+    agreeBtn.addEventListener('click', () => {
+      localStorage.setItem('ouch_disclaimer_accepted', 'true');
+      modal.classList.add('hidden');
+    });
 
     // Load saved threshold or default to 0.25 G
     let threshold = parseFloat(localStorage.getItem('ouch_threshold')) || 0.25;
@@ -148,6 +234,11 @@
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
+
+    // Stop red pulse automatically when the scream ends
+    audio.addEventListener('ended', () => {
+      document.body.classList.remove('screaming');
+    });
 
     btn.addEventListener('click', async () => {
       if (armed) return;
@@ -175,7 +266,6 @@
       armed = true;
       btn.textContent = 'ARMED — DROP ME!';
       btn.classList.add('armed');
-      statusText.textContent = 'Waiting for drop...';
 
       window.addEventListener('devicemotion', (e) => {
         const acc = e.accelerationIncludingGravity;
@@ -185,17 +275,11 @@
         const totalG = Math.sqrt(acc.x ** 2 + acc.y ** 2 + acc.z ** 2) / 9.81;
         readout.textContent = `G-Force: ${totalG.toFixed(2)} G`;
 
-        // Trigger when total G drops below the slider threshold
+        // Pulse red and play scream when entering free fall
         if (totalG < threshold && audio.paused) {
           audio.currentTime = 0;
           audio.play();
           document.body.classList.add('screaming');
-          statusText.textContent = 'OUCH!!!';
-
-          setTimeout(() => {
-            document.body.classList.remove('screaming');
-            statusText.textContent = "Please don't kill me...";
-          }, 1500);
         }
       });
     });
