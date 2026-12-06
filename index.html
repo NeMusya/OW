@@ -199,6 +199,18 @@
   <audio id="scream" src="wilhelm.mp3" preload="auto"></audio>
 
   <script>
+    // Automatically remove any old Service Worker & caches
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then((registrations) => {
+        for (const reg of registrations) reg.unregister();
+      });
+    }
+    if ('caches' in window) {
+      caches.keys().then((names) => {
+        for (const name of names) caches.delete(name);
+      });
+    }
+
     const modal = document.getElementById('disclaimer-modal');
     const agreeBtn = document.getElementById('agreeBtn');
     const btn = document.getElementById('armBtn');
@@ -229,11 +241,6 @@
     });
 
     let armed = false;
-
-    // Register Service Worker for offline support
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    }
 
     // Stop red pulse automatically when the scream ends
     audio.addEventListener('ended', () => {
