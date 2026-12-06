@@ -11,7 +11,6 @@ Do not complain if something doesn't work on your Android. Please, only open an 
 - **Real-Time Free-Fall Detection:** Uses the `DeviceMotionEvent` API to measure total G-force (`0 G` = free fall).
 - **Adjustable Sensitivity:** Tune the trigger threshold from `0.10 G` (strict drop) to `0.50 G` (hair-trigger).
 - **iOS Home Screen Ready:** Launches full-screen without Safari's address bar via `manifest.json`.
-- **Offline Support:** Caches all assets locally using a Service Worker (`sw.js`) so it works in Airplane Mode.
 - **Screen Wake Lock:** Keeps the display awake while armed so iOS doesn't pause motion sensors.
 
 ## How to Install on iPhone
@@ -23,7 +22,6 @@ Do not complain if something doesn't work on your Android. Please, only open an 
 ## Project Files
 - `index.html` — UI, G-force math, sensitivity slider, and audio trigger
 - `manifest.json` — PWA metadata and standalone display config
-- `sw.js` — Offline caching service worker
 - `icon.png` — MeQuot app icon
 - `wilhelm.mp3` — Public-domain Wilhelm scream audio
 
