@@ -32,12 +32,12 @@
       background: #b00020;
     }
     img.avatar {
-      width: 150px;
-      height: 150px;
+      width: 140px;
+      height: 140px;
       border-radius: 24px;
       object-fit: cover;
       border: 3px solid #333;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       transition: transform 0.1s ease;
     }
     body.screaming img.avatar {
@@ -48,11 +48,11 @@
       font-size: 1.4rem;
       font-weight: 800;
       min-height: 2rem;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
       color: #f5f5f5;
     }
     button {
-      font-size: 1.4rem;
+      font-size: 1.35rem;
       font-weight: 800;
       padding: 18px 36px;
       border-radius: 16px;
@@ -66,9 +66,37 @@
       background: #34c759;
       box-shadow: 0 6px 20px rgba(52, 199, 89, 0.35);
     }
+    .slider-box {
+      margin-top: 28px;
+      width: 100%;
+      max-width: 280px;
+      background: #1c1c1e;
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: 1px solid #2c2c2e;
+    }
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #ccc;
+      margin-bottom: 8px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: #ff3b30;
+    }
+    .slider-hints {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: #777;
+      margin-top: 4px;
+    }
     #g-readout {
-      margin-top: 24px;
-      font-size: 1rem;
+      margin-top: 18px;
+      font-size: 0.95rem;
       font-variant-numeric: tabular-nums;
       color: #888;
     }
@@ -78,6 +106,19 @@
   <img src="icon.png" alt="MeQuot" class="avatar" />
   <div id="status-text">Please don't kill me...</div>
   <button id="armBtn">ARM OUCH!!!</button>
+
+  <div class="slider-box">
+    <div class="slider-header">
+      <span>Drop Sensitivity</span>
+      <span id="thresh-val">0.25 G</span>
+    </div>
+    <input type="range" id="threshSlider" min="0.10" max="0.50" step="0.05" value="0.25" />
+    <div class="slider-hints">
+      <span>Hard drop (0.10G)</span>
+      <span>Hair-trigger (0.50G)</span>
+    </div>
+  </div>
+
   <div id="g-readout">G-Force: --</div>
 
   <audio id="scream" src="wilhelm.mp3" preload="auto"></audio>
@@ -87,6 +128,20 @@
     const readout = document.getElementById('g-readout');
     const statusText = document.getElementById('status-text');
     const audio = document.getElementById('scream');
+    const slider = document.getElementById('threshSlider');
+    const threshVal = document.getElementById('thresh-val');
+
+    // Load saved threshold or default to 0.25 G
+    let threshold = parseFloat(localStorage.getItem('ouch_threshold')) || 0.25;
+    slider.value = threshold.toFixed(2);
+    threshVal.textContent = `${threshold.toFixed(2)} G`;
+
+    slider.addEventListener('input', () => {
+      threshold = parseFloat(slider.value);
+      threshVal.textContent = `${threshold.toFixed(2)} G`;
+      localStorage.setItem('ouch_threshold', threshold);
+    });
+
     let armed = false;
 
     // Register Service Worker for offline support
@@ -130,8 +185,8 @@
         const totalG = Math.sqrt(acc.x ** 2 + acc.y ** 2 + acc.z ** 2) / 9.81;
         readout.textContent = `G-Force: ${totalG.toFixed(2)} G`;
 
-        // Trigger when entering free fall (< 0.25 G)
-        if (totalG < 0.25 && audio.paused) {
+        // Trigger when total G drops below the slider threshold
+        if (totalG < threshold && audio.paused) {
           audio.currentTime = 0;
           audio.play();
           document.body.classList.add('screaming');
@@ -139,7 +194,7 @@
 
           setTimeout(() => {
             document.body.classList.remove('screaming');
-            statusText.textContent = 'Please don\'t kill me...';
+            statusText.textContent = "Please don't kill me...";
           }, 1500);
         }
       });
