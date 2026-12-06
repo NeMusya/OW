@@ -25,7 +25,7 @@ Built to bypass the $99/year Apple Developer fee while still installing onto the
 - `wilhelm.mp3` — Public-domain Wilhelm scream audio
 
 ## Disclaimer
-Please test over a bed, couch, or pillow. MeQuot is not responsible for cracked screens / phone damage / death / electrocution
+Please test over a bed, couch, or pillow. [MeQuot](icon.png) is not responsible for cracked screens / phone damage / death / electrocution
 
 ## Credits
 To the Die of Death dev team, Saucefy10 for [MeQuot](icon.png)
