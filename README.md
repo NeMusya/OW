@@ -1,4 +1,4 @@
-# OUCH!!! 😱🗡️
+# OW!
 
 A lightweight Progressive Web App (PWA) starring **MeQuot** that uses your iPhone's accelerometer to detect free fall and play the **Wilhelm Scream** whenever you drop your phone.
 
