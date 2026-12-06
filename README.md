@@ -15,7 +15,7 @@ Do not complain if something doesn't work on your Android. Please, only open an 
 - **Screen Wake Lock:** Keeps the display awake while armed so iOS doesn't pause motion sensors.
 
 ## How to Install on iPhone
-1. Open the live GitHub Pages link in **Safari**.
+1. Open the live [GitHub Pages](https://nemusya.github.io/OW/) link in **Safari**.
 2. Tap the **Share** button (square with an upward arrow).
 3. Scroll down and tap **Add to Home Screen**.
 4. Open **OUCH!!!** from your Home Screen, tap **ARM OUCH!!!**, grant motion permissions, and drop your phone onto a soft pillow or bed!
