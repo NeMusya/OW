@@ -1,1 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  
+  <!-- PWA & iOS Home Screen Settings -->
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="OUCH!!!" />
+  
+  <title>OUCH!!!</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #111111;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+      transition: background-color 0.12s ease;
+    }
+    body.screaming {
+      background: #b00020;
+    }
+    img.avatar {
+      width: 150px;
+      height: 150px;
+      border-radius: 24px;
+      object-fit: cover;
+      border: 3px solid #333;
+      margin-bottom: 16px;
+      transition: transform 0.1s ease;
+    }
+    body.screaming img.avatar {
+      transform: scale(1.15) rotate(-5deg);
+      border-color: #fff;
+    }
+    #status-text {
+      font-size: 1.4rem;
+      font-weight: 800;
+      min-height: 2rem;
+      margin-bottom: 24px;
+      color: #f5f5f5;
+    }
+    button {
+      font-size: 1.4rem;
+      font-weight: 800;
+      padding: 18px 36px;
+      border-radius: 16px;
+      border: none;
+      background: #ff3b30;
+      color: white;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(255, 59, 48, 0.35);
+    }
+    button.armed {
+      background: #34c759;
+      box-shadow: 0 6px 20px rgba(52, 199, 89, 0.35);
+    }
+    #g-readout {
+      margin-top: 24px;
+      font-size: 1rem;
+      font-variant-numeric: tabular-nums;
+      color: #888;
+    }
+  </style>
+</head>
+<body>
+  <img src="icon.png" alt="MeQuot" class="avatar" />
+  <div id="status-text">Please don't kill me...</div>
+  <button id="armBtn">ARM OUCH!!!</button>
+  <div id="g-readout">G-Force: --</div>
 
+  <audio id="scream" src="wilhelm.mp3" preload="auto"></audio>
+
+  <script>
+    const btn = document.getElementById('armBtn');
+    const readout = document.getElementById('g-readout');
+    const statusText = document.getElementById('status-text');
+    const audio = document.getElementById('scream');
+    let armed = false;
+
+    // Register Service Worker for offline support
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    btn.addEventListener('click', async () => {
+      if (armed) return;
+
+      // Unlock audio on iOS Safari
+      audio.play().then(() => {
+        audio.pause();
+        audio.currentTime = 0;
+      }).catch(() => {});
+
+      // Request iOS motion permission
+      if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+        const res = await DeviceMotionEvent.requestPermission();
+        if (res !== 'granted') {
+          alert('Motion permission denied. Enable Motion & Orientation Access in Safari settings.');
+          return;
+        }
+      }
+
+      // Keep screen awake while armed
+      if ('wakeLock' in navigator) {
+        navigator.wakeLock.request('screen').catch(() => {});
+      }
+
+      armed = true;
+      btn.textContent = 'ARMED — DROP ME!';
+      btn.classList.add('armed');
+      statusText.textContent = 'Waiting for drop...';
+
+      window.addEventListener('devicemotion', (e) => {
+        const acc = e.accelerationIncludingGravity;
+        if (!acc || acc.x === null) return;
+
+        // Calculate total G-force (9.81 m/s^2 = 1 G)
+        const totalG = Math.sqrt(acc.x ** 2 + acc.y ** 2 + acc.z ** 2) / 9.81;
+        readout.textContent = `G-Force: ${totalG.toFixed(2)} G`;
+
+        // Trigger when entering free fall (< 0.25 G)
+        if (totalG < 0.25 && audio.paused) {
+          audio.currentTime = 0;
+          audio.play();
+          document.body.classList.add('screaming');
+          statusText.textContent = 'OUCH!!!';
+
+          setTimeout(() => {
+            document.body.classList.remove('screaming');
+            statusText.textContent = 'Please don\'t kill me...';
+          }, 1500);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
