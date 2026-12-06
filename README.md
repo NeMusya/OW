@@ -5,7 +5,7 @@ A lightweight Progressive Web App (PWA) starring [**MeQuot**](icon.png) that use
 Built to bypass the $99/year Apple Developer fee while still installing onto the iOS Home Screen and working offline.
 
 ## Please, for the love of god
-Do not complain if something doesn't work on your Android. Please, only open an issue if you are 100% sure you have an iPhone ([iPhone 4](https://en.wikipedia.org/wiki/IPhone_4) or higher / iPhone running iOS 16.4 or higher)
+Do not complain if something doesn't work on your Android. Please, only open an issue if you are 100% sure you have an iPhone ([iPhone 4](https://en.wikipedia.org/wiki/IPhone_4) or higher / iPhone running [iOS 16.4](https://en.wikipedia.org/wiki/IOS_16) or higher)
 
 ## Features
 - **Real-Time Free-Fall Detection:** Uses the `DeviceMotionEvent` API to measure total G-force (`0 G` = free fall).
