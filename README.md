@@ -1,0 +1,31 @@
+# OUCH!!! 😱🗡️
+
+A lightweight Progressive Web App (PWA) starring **MeQuot** that uses your iPhone's accelerometer to detect free fall and play the **Wilhelm Scream** whenever you drop your phone.
+
+Built to bypass the $99/year Apple Developer fee while still installing onto the iOS Home Screen and working offline.
+
+## Features
+- **Real-Time Free-Fall Detection:** Uses the `DeviceMotionEvent` API to measure total G-force (`0 G` = free fall).
+- **Adjustable Sensitivity:** Tune the trigger threshold from `0.10 G` (strict drop) to `0.50 G` (hair-trigger).
+- **iOS Home Screen Ready:** Launches full-screen without Safari's address bar via `manifest.json`.
+- **Offline Support:** Caches all assets locally using a Service Worker (`sw.js`) so it works in Airplane Mode.
+- **Screen Wake Lock:** Keeps the display awake while armed so iOS doesn't pause motion sensors.
+
+## How to Install on iPhone
+1. Open the live GitHub Pages link in **Safari**.
+2. Tap the **Share** button (square with an upward arrow).
+3. Scroll down and tap **Add to Home Screen**.
+4. Open **OUCH!!!** from your Home Screen, tap **ARM OUCH!!!**, grant motion permissions, and drop your phone onto a soft pillow or bed!
+
+## Project Files
+- `index.html` — UI, G-force math, sensitivity slider, and audio trigger
+- `manifest.json` — PWA metadata and standalone display config
+- `sw.js` — Offline caching service worker
+- `icon.png` — MeQuot app icon
+- `wilhelm.mp3` — Public-domain Wilhelm scream audio
+
+## Disclaimer
+Please test over a bed, couch, or pillow. MeQuot is not responsible for cracked screens / phone damage / death.
+
+## License
+MIT
